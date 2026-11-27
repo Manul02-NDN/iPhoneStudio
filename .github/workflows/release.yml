@@ -15,10 +15,6 @@ jobs:
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          repository: Manul02-NDN/lanvid
-          path: _deps/lanvid
       - id: ver
         run: |
           V="$(sed -n 's/^[[:space:]]*MARKETING_VERSION:[[:space:]]*"\([0-9.]*\)".*/\1/p' project.yml | head -n 1)"
@@ -27,13 +23,7 @@ jobs:
             echo "Tag $GITHUB_REF_NAME does not match project.yml MARKETING_VERSION v$V" >&2
             exit 1
           fi
-      - run: brew install cmake ninja xcodegen
-      - name: Build Fresh LanVidCore.xcframework (v3.1.0)
-        run: |
-          chmod +x _deps/lanvid/sdk/apple/build_xcframework.sh
-          (cd _deps/lanvid && ./sdk/apple/build_xcframework.sh --protocol video)
-          rm -rf Vendor/LanVidCore.xcframework
-          cp -R _deps/lanvid/dist/apple/LanVidCore.xcframework Vendor/LanVidCore.xcframework
+      - run: brew install xcodegen
       - name: Generate Xcode Project & Build macOS + iOS Apps
         env:
           V: ${{ steps.ver.outputs.v }}
@@ -73,7 +63,7 @@ jobs:
         with:
           name: iPhone Studio v${{ steps.ver.outputs.v }} (macOS + iOS)
           body: |
-            **iPhone Studio** (macOS Studio + iOS Camera) powered by **LanVidCore v${{ steps.ver.outputs.v }}**.
+            **iPhone Studio** (macOS Studio + iOS Camera) powered by **LanVidCore** — v${{ steps.ver.outputs.v }}.
 
             ### Assets
             - **macOS:** `iPhoneStudio-v${{ steps.ver.outputs.v }}-macOS.dmg` & `.zip`
