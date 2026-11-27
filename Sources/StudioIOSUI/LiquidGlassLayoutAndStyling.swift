@@ -162,7 +162,7 @@ public struct LiquidGlassPanelModifier: ViewModifier {
     }
 
     public func body(content: Content) -> some View {
-        #if os(iOS)
+        #if os(iOS) && compiler(>=6.2)
         if #available(iOS 26.0, *) {
             content
                 .glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
@@ -229,7 +229,7 @@ public struct LiquidGlassPillModifier: ViewModifier {
                         .strokeBorder(activeTint.opacity(0.70), lineWidth: 1.0)
                 )
         } else {
-            #if os(iOS)
+            #if os(iOS) && compiler(>=6.2)
             if #available(iOS 26.0, *) {
                 content
                     .glassEffect(.regular, in: .capsule)
