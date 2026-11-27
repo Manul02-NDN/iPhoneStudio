@@ -1,0 +1,87 @@
+name: Build & Release iPhone Studio
+
+on:
+  push:
+    branches: [ main ]
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Manul02-NDN/lanvid
+          path: _deps/lanvid
+      - id: ver
+        run: |
+          V="$(sed -n 's/^[[:space:]]*MARKETING_VERSION:[[:space:]]*"\([0-9.]*\)".*/\1/p' project.yml | head -n 1)"
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/v* && "$GITHUB_REF_NAME" != "v$V" ]]; then
+            echo "Tag $GITHUB_REF_NAME does not match project.yml MARKETING_VERSION v$V" >&2
+            exit 1
+          fi
+      - run: brew install cmake ninja xcodegen
+      - name: Build Fresh LanVidCore.xcframework (v3.1.0)
+        run: |
+          chmod +x _deps/lanvid/sdk/apple/build_xcframework.sh
+          (cd _deps/lanvid && ./sdk/apple/build_xcframework.sh --protocol video)
+          rm -rf Vendor/LanVidCore.xcframework
+          cp -R _deps/lanvid/dist/apple/LanVidCore.xcframework Vendor/LanVidCore.xcframework
+      - name: Generate Xcode Project & Build macOS + iOS Apps
+        env:
+          V: ${{ steps.ver.outputs.v }}
+        run: |
+          xcodegen generate
+          xcodebuild -project iPhoneStudio.xcodeproj -scheme iPhoneStudio -configuration Release \
+            -destination 'platform=macOS' -derivedDataPath build/DerivedMac \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
+          xcodebuild -project iPhoneStudio.xcodeproj -scheme iPhoneStudioCamera -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/DerivedIOS \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" build
+
+          mkdir -p dist/dmg-stage dist/ios-ipa/Payload
+          MAC_APP="build/DerivedMac/Build/Products/Release/iPhone Studio.app"
+          IOS_APP="build/DerivedIOS/Build/Products/Release-iphoneos/iPhone Studio Camera.app"
+          codesign --force --deep --sign - "$MAC_APP"
+          cp -R "$MAC_APP" dist/dmg-stage/
+          ln -s /Applications dist/dmg-stage/Applications
+          hdiutil create -volname "iPhone Studio v${V}" -srcfolder dist/dmg-stage -ov -format UDZO "dist/iPhoneStudio-v${V}-macOS.dmg"
+          (cd dist/dmg-stage && ditto -c -k --sequesterRsrc "iPhone Studio.app" "../iPhoneStudio-v${V}-macOS.zip")
+
+          cp -R "$IOS_APP" dist/ios-ipa/Payload/
+          (cd dist/ios-ipa && zip -qry "../iPhoneStudio-Camera-v${V}-iOS-unsigned.ipa" Payload)
+          (cd dist && shasum -a 256 "iPhoneStudio-v${V}-macOS.dmg" "iPhoneStudio-v${V}-macOS.zip" "iPhoneStudio-Camera-v${V}-iOS-unsigned.ipa" > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iphonestudio-apple
+          path: |
+            dist/iPhoneStudio-v${{ steps.ver.outputs.v }}-macOS.dmg
+            dist/iPhoneStudio-v${{ steps.ver.outputs.v }}-macOS.zip
+            dist/iPhoneStudio-Camera-v${{ steps.ver.outputs.v }}-iOS-unsigned.ipa
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: iPhone Studio v${{ steps.ver.outputs.v }} (macOS + iOS)
+          body: |
+            **iPhone Studio** (macOS Studio + iOS Camera) powered by **LanVidCore v${{ steps.ver.outputs.v }}**.
+
+            ### Assets
+            - **macOS:** `iPhoneStudio-v${{ steps.ver.outputs.v }}-macOS.dmg` & `.zip`
+            - **iOS:** `iPhoneStudio-Camera-v${{ steps.ver.outputs.v }}-iOS-unsigned.ipa`
+            - **Checksums:** `SHA256SUMS.txt`
+          fail_on_unmatched_files: true
+          files: |
+            dist/iPhoneStudio-v${{ steps.ver.outputs.v }}-macOS.dmg
+            dist/iPhoneStudio-v${{ steps.ver.outputs.v }}-macOS.zip
+            dist/iPhoneStudio-Camera-v${{ steps.ver.outputs.v }}-iOS-unsigned.ipa
+            dist/SHA256SUMS.txt
