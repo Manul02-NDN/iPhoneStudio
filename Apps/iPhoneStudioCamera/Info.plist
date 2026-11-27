@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>iPhone Studio Camera</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>iPhone Studio Camera</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_iphonestudio._tcp</string>
+	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>iPhone Studio Camera records full-quality video and streams ultra-low-latency LANVid preview.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>iPhone Studio Camera advertises via Bonjour and streams LANVid video over Wi-Fi and wired networks.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>iPhone Studio Camera records audio and streams microphone input to Mac Mixer.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>iPhone Studio Camera saves recorded takes into your Photos library.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>iPhone Studio Camera saves takes and selects videos from Photos for Mac editing.</string>
+	<key>UILaunchScreen</key>
+	<dict/>
+	<key>UIRequiresFullScreen</key>
+	<true/>
+	<key>UIStatusBarHidden</key>
+	<true/>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+	</array>
+</dict>
+</plist>

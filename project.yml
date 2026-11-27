@@ -1,0 +1,140 @@
+name: iPhoneStudio
+options:
+  bundleIdPrefix: com.pashamac.iphonestudio
+  deploymentTarget:
+    macOS: "15.0"
+    iOS: "18.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+
+packages:
+  iPhoneStudioKit:
+    path: .
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: 9SN7V4SC2S
+    CODE_SIGN_STYLE: Automatic
+    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.0.0"
+
+targets:
+  iPhoneStudio:
+    type: application
+    platform: macOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: Apps/iPhoneStudioMac
+        excludes:
+          - Info.plist
+          - "*.entitlements"
+    info:
+      path: Apps/iPhoneStudioMac/Info.plist
+      properties:
+        CFBundleName: "iPhone Studio"
+        CFBundleDisplayName: "iPhone Studio"
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleExecutable: $(EXECUTABLE_NAME)
+        CFBundlePackageType: APPL
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        NSPrincipalClass: NSApplication
+        NSCameraUsageDescription: "iPhone Studio accesses your Mac camera for live studio preview and recording."
+        NSMicrophoneUsageDescription: "iPhone Studio accesses your audio inputs for multi-channel mixing and recording."
+        NSPhotoLibraryUsageDescription: "iPhone Studio imports videos from Photos for editing."
+        NSPhotoLibraryAddUsageDescription: "iPhone Studio saves exported takes to Photos when requested."
+        NSLocalNetworkUsageDescription: "iPhone Studio discovers and connects to iPhone Studio Camera over LANVid on Wi-Fi and wired local networks."
+        NSBonjourServices:
+          - "_iphonestudio._tcp"
+    entitlements:
+      path: Apps/iPhoneStudioMac/iPhoneStudioMac.entitlements
+      properties:
+        com.apple.security.app-sandbox: false
+        com.apple.security.device.camera: true
+        com.apple.security.device.audio-input: true
+        com.apple.security.network.client: true
+        com.apple.security.network.server: true
+        com.apple.security.files.user-selected.read-write: true
+    settings:
+      base:
+        PRODUCT_NAME: "iPhone Studio"
+        PRODUCT_BUNDLE_IDENTIFIER: com.pashamac.iphonestudio.mac
+        ENABLE_HARDENED_RUNTIME: false
+    dependencies:
+      - package: iPhoneStudioKit
+        product: StudioCore
+      - package: iPhoneStudioKit
+        product: StudioLANVid
+      - package: iPhoneStudioKit
+        product: StudioMedia
+      - package: iPhoneStudioKit
+        product: StudioMacUI
+
+  iPhoneStudioCamera:
+    type: application
+    platform: iOS
+    deploymentTarget: "18.0"
+    sources:
+      - path: Apps/iPhoneStudioCamera
+        excludes:
+          - Info.plist
+          - "*.entitlements"
+    info:
+      path: Apps/iPhoneStudioCamera/Info.plist
+      properties:
+        CFBundleName: "iPhone Studio Camera"
+        CFBundleDisplayName: "iPhone Studio Camera"
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundleExecutable: $(EXECUTABLE_NAME)
+        CFBundlePackageType: APPL
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+          - UIInterfaceOrientationPortraitUpsideDown
+        NSCameraUsageDescription: "iPhone Studio Camera records full-quality video and streams ultra-low-latency LANVid preview."
+        NSMicrophoneUsageDescription: "iPhone Studio Camera records audio and streams microphone input to Mac Mixer."
+        NSPhotoLibraryUsageDescription: "iPhone Studio Camera saves takes and selects videos from Photos for Mac editing."
+        NSPhotoLibraryAddUsageDescription: "iPhone Studio Camera saves recorded takes into your Photos library."
+        NSLocalNetworkUsageDescription: "iPhone Studio Camera advertises via Bonjour and streams LANVid video over Wi-Fi and wired networks."
+        NSBonjourServices:
+          - "_iphonestudio._tcp"
+    entitlements:
+      path: Apps/iPhoneStudioCamera/iPhoneStudioCamera.entitlements
+      properties: {}
+    settings:
+      base:
+        PRODUCT_NAME: "iPhone Studio Camera"
+        PRODUCT_BUNDLE_IDENTIFIER: com.pashamac.iphonestudio.camera
+        TARGETED_DEVICE_FAMILY: "1"
+    dependencies:
+      - package: iPhoneStudioKit
+        product: StudioCore
+      - package: iPhoneStudioKit
+        product: StudioLANVid
+      - package: iPhoneStudioKit
+        product: StudioMedia
+      - package: iPhoneStudioKit
+        product: StudioIOSUI
+
+schemes:
+  iPhoneStudio:
+    build:
+      targets:
+        iPhoneStudio: all
+    run:
+      config: Debug
+  iPhoneStudioCamera:
+    build:
+      targets:
+        iPhoneStudioCamera: all
+    run:
+      config: Debug
